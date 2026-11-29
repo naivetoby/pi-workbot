@@ -1,5 +1,5 @@
 diff --git a/package.json b/package.json
-index e0e315b..36b4b73 100644
+index 20bc90c..199b0df 100644
 --- a/package.json
 +++ b/package.json
 @@ -83,6 +83,7 @@
@@ -117,18 +117,18 @@ index 5379356..4b19b8d 100644
    display: "swap",
  });
 diff --git a/components/AppShell.tsx b/components/AppShell.tsx
-index 2cbebe1..06d8fb5 100644
+index e0ff123..0d7c6f7 100644
 --- a/components/AppShell.tsx
 +++ b/components/AppShell.tsx
-@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
- import { useGlobalKeyboardShortcuts } from "@/hooks/useKeyboardShortcuts";
+@@ -6,6 +6,7 @@ import { useGlobalKeyboardShortcuts } from "@/hooks/useKeyboardShortcuts";
+ import { OpenSessionContext } from "./open-session-context";
  import { SessionSidebar, type SelectSessionOptions, type SessionSidebarControl } from "./SessionSidebar";
  import { ChatWindow } from "./ChatWindow";
 +import { WorkbotTerminalAccess } from "./WorkbotTerminalAccess";
  import { NewSessionContextBar, type NewSessionContextControl } from "./NewSessionContextBar";
  import type { ChatScrollPosition } from "@/lib/chat-scroll-position";
  import { FileViewer } from "./FileViewer";
-@@ -2895,8 +2896,10 @@ export function AppShell() {
+@@ -2952,8 +2953,10 @@ export function AppShell() {
          {/* Chat content */}
          <div style={{ flex: 1, overflow: "hidden", position: "relative" }}>
            {showChat ? (
@@ -140,7 +140,7 @@ index 2cbebe1..06d8fb5 100644
                session={selectedSession}
                searchTarget={searchTarget?.sessionId === selectedSession?.id ? searchTarget : null}
                onSearchTargetHandled={handleSearchTargetHandled}
-@@ -2936,6 +2939,7 @@ export function AppShell() {
+@@ -2993,6 +2996,7 @@ export function AppShell() {
                unlockAudio={unlockAudio}
                holdAudio={holdAudio}
              />
@@ -308,14 +308,15 @@ index 0000000..fb89166
 +});
 diff --git a/components/WorkbotTerminalAccess.tsx b/components/WorkbotTerminalAccess.tsx
 new file mode 100644
-index 0000000..32441a8
+index 0000000..09169a5
 --- /dev/null
 +++ b/components/WorkbotTerminalAccess.tsx
-@@ -0,0 +1,119 @@
+@@ -0,0 +1,120 @@
 +"use client";
 +
 +import { useEffect, useRef, useState, type ReactNode } from "react";
 +import { flushSync } from "react-dom";
++import type { FileLinkTarget } from "@/lib/file-links";
 +import type { SessionInfo } from "@/lib/types";
 +import { WorkbotTranscript } from "./WorkbotTranscript";
 +
@@ -325,7 +326,7 @@ index 0000000..32441a8
 +export function WorkbotTerminalAccess({ session, running, onOpenFile, children }: {
 +  session: SessionInfo | null;
 +  running: boolean;
-+  onOpenFile: (path: string, page?: number) => void;
++  onOpenFile: (path: string, target?: FileLinkTarget) => void;
 +  children: ReactNode;
 +}) {
 +  const isImSession = session?.origin?.kind === "im";
@@ -541,10 +542,10 @@ index ac8d636..7d9ebfc 100644
    return realpathSync(join(manifestPath, ".."));
  }
 diff --git a/lib/rpc-manager.ts b/lib/rpc-manager.ts
-index 66c1ad6..fea5a01 100644
+index 20d63bf..8a897f9 100644
 --- a/lib/rpc-manager.ts
 +++ b/lib/rpc-manager.ts
-@@ -8,6 +8,7 @@ import { isDeepStrictEqual } from "util";
+@@ -7,6 +7,7 @@ import { isDeepStrictEqual } from "util";
  import { validateAgentImages } from "./image-attachments";
  import { EXTENSION_REPORTED_CODE } from "./agent-client";
  import { cwdMissingError } from "./missing-cwd";
@@ -552,8 +553,8 @@ index 66c1ad6..fea5a01 100644
  import { invalidateModelsCache } from "./models-cache";
  import { invalidateModelRuntimeWithExtensions } from "./model-runtime";
  import { llamaCppExtension } from "./pi-sdk-internals";
-@@ -542,6 +543,11 @@ export class AgentSessionWrapper {
-     return this._alive && (this.pendingPromptCount > 0 || this.inner.isStreaming || this.inner.isCompacting || this.shellRunning);
+@@ -598,6 +599,11 @@ export class AgentSessionWrapper {
+       || this.manualCompactionWork.size > 0 || this.shellRunning);
    }
  
 +  canDetachForTerminal(): boolean {
@@ -564,7 +565,7 @@ index 66c1ad6..fea5a01 100644
    /**
     * True while an extension's blocking dialog is unanswered: select, confirm,
     * input, editor, or a custom overlay still open. The run is parked on a promise
-@@ -3315,6 +3321,7 @@ export function getRpcSessionInfos(options: { includeTransient?: boolean } = {})
+@@ -3435,6 +3441,7 @@ export function getRpcSessionInfos(options: { includeTransient?: boolean } = {})
  
      sessions.push({
        path: sessionFile ?? "",
@@ -1321,7 +1322,7 @@ index d9eba3f..f633d86 100644
        "dom",
        "dom.iterable",
 diff --git a/app/api/sessions/[id]/route.ts b/app/api/sessions/[id]/route.ts
-index e9affa9..d560e1a 100644
+index 87ba1b3..be1a755 100644
 --- a/app/api/sessions/[id]/route.ts
 +++ b/app/api/sessions/[id]/route.ts
 @@ -19,6 +19,7 @@ import type { SessionEntry } from "@/lib/types";
@@ -1332,7 +1333,7 @@ index e9affa9..d560e1a 100644
  import { deleteSessions } from "@/lib/session-delete";
  import { attachTranscriptNotices, readSessionTranscriptNotices } from "@/lib/transcript-notices-server";
  
-@@ -116,6 +117,7 @@ export async function GET(
+@@ -115,6 +116,7 @@ export async function GET(
        ?? readSessionToolSelection(entries as never);
      const info = header ? (await attachSessionProjectInfo([{
        path: filePath,
@@ -1341,19 +1342,19 @@ index e9affa9..d560e1a 100644
        cwd: header.cwd ?? "",
        name: sessionName,
 diff --git a/lib/session-reader.ts b/lib/session-reader.ts
-index 69b0ca2..4e7fba0 100644
+index 674d493..548bd0f 100644
 --- a/lib/session-reader.ts
 +++ b/lib/session-reader.ts
-@@ -18,6 +18,8 @@ import { readSubagentRun, SUBAGENT_META_TYPE } from "./subagents";
- import { readSideRelation } from "./side-session";
- import { checkSessionMembership, listSessionsIncremental, scanSessionFileInfo, type ScannedSessionInfo } from "./session-list-scanner";
+@@ -22,6 +22,8 @@ import { checkSessionMembership, listSessionsIncremental, scanSessionFileInfo, t
+ import { SESSION_ID_PATTERN } from "./session-ui-state-shared";
+ import { isRecord } from "./is-record";
  
 +import { readWorkbotOrigin, type WorkbotOrigin } from "./workbot-origin";
 +
  export { getAgentDir };
  
  const SESSION_HEADER_MAX_BYTES = 64 * 1024;
-@@ -198,6 +200,17 @@ type ScannedSide = NonNullable<ReturnType<typeof readSideRelation>>;
+@@ -202,6 +204,17 @@ type ScannedSide = NonNullable<ReturnType<typeof readSideRelation>>;
   */
  const scannedSubagentRuns = new WeakMap<ScannedSessionInfo, { subagent: ScannedSubagent | null; side: ScannedSide | null }>();
  
@@ -1371,7 +1372,7 @@ index 69b0ca2..4e7fba0 100644
  function resolveScannedSessionRelation(
    scanned: ScannedSessionInfo,
    pathToId: Map<string, string>,
-@@ -247,6 +260,7 @@ function mapScannedSession(
+@@ -252,6 +265,7 @@ function mapScannedSession(
    const detailsPending = scanned.detailsPending === true;
    return {
      path: scanned.path,
@@ -1379,7 +1380,7 @@ index 69b0ca2..4e7fba0 100644
      id: scanned.id,
      cwd: scanned.cwd,
      name: scanned.name,
-@@ -274,7 +288,16 @@ function mapScannedSession(
+@@ -279,7 +293,16 @@ function mapScannedSession(
  async function buildSessionList(scanned: ScannedSessionInfo[]): Promise<SessionInfo[]> {
    const pathToId = new Map<string, string>();
    for (const session of scanned) pathToId.set(sessionPathKey(session.path), session.id);
@@ -1398,7 +1399,7 @@ index 69b0ca2..4e7fba0 100644
  
  /**
 diff --git a/lib/types.ts b/lib/types.ts
-index 6ffd388..a815071 100644
+index b79f812..d814ae6 100644
 --- a/lib/types.ts
 +++ b/lib/types.ts
 @@ -1,3 +1,5 @@
@@ -1407,7 +1408,7 @@ index 6ffd388..a815071 100644
  // Types mirrored from pi-mono coding-agent session-manager
  
  export interface SessionHeader {
-@@ -355,6 +357,7 @@ export interface SessionTreeNode {
+@@ -357,6 +359,7 @@ export interface SessionTreeNode {
  }
  
  export interface SessionInfo {
@@ -2138,13 +2139,14 @@ index 0000000..76a8119
 +})
 diff --git a/components/WorkbotTranscript.tsx b/components/WorkbotTranscript.tsx
 new file mode 100644
-index 0000000..3e7d1ca
+index 0000000..3397ea8
 --- /dev/null
 +++ b/components/WorkbotTranscript.tsx
-@@ -0,0 +1,148 @@
+@@ -0,0 +1,149 @@
 +"use client";
 +
 +import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
++import type { FileLinkTarget } from "@/lib/file-links";
 +import { MessageView } from "./MessageView";
 +import { buildToolResultsMap, EMPTY_TRANSCRIPT, mergeTailPage, prependOlderPage, type SubagentTranscript } from "./workbot-transcript-state";
 +
@@ -2152,7 +2154,7 @@ index 0000000..3e7d1ca
 +  sessionId: string;
 +  cwd?: string;
 +  running: boolean;
-+  onOpenFile: (filePath: string, page?: number) => void;
++  onOpenFile: (filePath: string, target?: FileLinkTarget) => void;
 +  pollMs?: number;
 +}
 +
@@ -2664,17 +2666,17 @@ index 0000000..0e10229
 +  }
 +})
 diff --git a/app/api/terminal/[id]/route.ts b/app/api/terminal/[id]/route.ts
-index 0ef9f2c..8420219 100644
+index 6f9e146..e7634f7 100644
 --- a/app/api/terminal/[id]/route.ts
 +++ b/app/api/terminal/[id]/route.ts
 @@ -1,5 +1,5 @@
  import { NextResponse } from "next/server";
 -import { getTerminalCwd, killTerminal, resizeTerminal, writeTerminal } from "@/lib/terminal-manager";
 +import { getTerminalCwd, killTerminal, resizeTerminal, syncTerminalTheme, writeTerminal } from "@/lib/terminal-manager";
+ import { errorMessage } from "@/lib/errors";
  
  export const dynamic = "force-dynamic";
- export const runtime = "nodejs";
-@@ -18,16 +18,24 @@ export async function POST(
+@@ -19,16 +19,24 @@ export async function POST(
  ) {
    try {
      const { id } = await params;

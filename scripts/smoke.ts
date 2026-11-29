@@ -159,8 +159,8 @@ try {
     )?.[1]
     assert(data, '导出页面应包含原生 session-data')
     assert(Buffer.from(data, 'base64').toString('utf8').includes('IM smoke 原始记录'))
-    await request('/api/cache-miss-notices', 'PUT', { enabled: true })
-    assert.equal((await Bun.file(settingsPath).json()).showCacheMissNotices, true)
+    await request('/api/notices', 'PUT', { key: 'cacheMisses', shown: true })
+    assert.equal((await Bun.file(settingsPath).json()).notices.cacheMisses, true)
     await request('/api/mcp')
     const terminal = await (await request('/api/terminal', 'POST', { cwd })).json()
     const stream = await request(`/api/terminal/${terminal.id}/events`)

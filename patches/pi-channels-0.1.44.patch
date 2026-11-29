@@ -1,8 +1,8 @@
 diff --git a/dist/adapters/feishu.js b/dist/adapters/feishu.js
-index 3296051..7b24c61 100644
+index 2cfe87f..6647f6f 100644
 --- a/dist/adapters/feishu.js
 +++ b/dist/adapters/feishu.js
-@@ -87,7 +87,6 @@ async function downloadFeishuImage(client, messageId, fileKey) {
+@@ -88,7 +88,6 @@ async function downloadFeishuImage(client, messageId, fileKey) {
  }
  function normalizeFeishuIncomingText(text, mentions, cfg, mentionedBot) {
      let cleaned = text.replace(/\u00a0/g, ' ').trim();
@@ -11,11 +11,11 @@ index 3296051..7b24c61 100644
          const botMentions = mentions.filter((mention) => isBotMention(mention, cfg));
          const leadingMentions = botMentions.length > 0 ? botMentions : mentionedBot ? mentions : [];
 diff --git a/dist/adapters/wecom/adapter.js b/dist/adapters/wecom/adapter.js
-index 5babb4e..bd67465 100644
+index 08bc012..cd47717 100644
 --- a/dist/adapters/wecom/adapter.js
 +++ b/dist/adapters/wecom/adapter.js
-@@ -43,6 +43,19 @@ function textFromMessage(message) {
-         throw new Error('WeCom adapter requires text');
+@@ -44,6 +44,19 @@ function textFromMessage(message) {
+         throw new ValidationError('The request was rejected before sending. The WeCom adapter requires text.');
      return message.source ? `[${message.source}]\n${message.text}` : message.text;
  }
 +function normalizeWeComIncomingText(body, cfg) {
@@ -34,7 +34,7 @@ index 5babb4e..bd67465 100644
  function senderForMessage(body) {
      const senderId = body.from?.userid ?? '';
      return body.chattype === 'group' && body.chatid ? `${body.chatid}:${senderId}` : senderId;
-@@ -212,7 +225,7 @@ export function createWeComAdapter(config, context = {}) {
+@@ -213,7 +226,7 @@ export function createWeComAdapter(config, context = {}) {
                  return;
              if (!shouldAcceptMessage(body, cfg))
                  return;
@@ -44,7 +44,7 @@ index 5babb4e..bd67465 100644
                  return;
              void onMessage({
 diff --git a/dist/bridge.js b/dist/bridge.js
-index bbb5c50..247d531 100644
+index 9e30cfc..fedabd2 100644
 --- a/dist/bridge.js
 +++ b/dist/bridge.js
 @@ -1,12 +1,12 @@
@@ -59,10 +59,10 @@ index bbb5c50..247d531 100644
  import { resolveConfigDir } from '@amaster.ai/pi-shared/settings';
 -import { DefaultPackageManager, getPackageDir, SettingsManager, } from '@earendil-works/pi-coding-agent';
 +import { DefaultPackageManager, getAgentDir, getPackageDir, SessionManager, SettingsManager, } from '@earendil-works/pi-coding-agent';
+ // The reply waits on turn persistence, so a hung internal API must not hold the channel queue.
+ const CHANNEL_SESSION_PERSIST_TIMEOUT_MS = 10_000;
  const DEFAULTS = {
-     enabled: false,
-     timeoutMs: 300_000,
-@@ -168,11 +168,12 @@ export class ChatBridge {
+@@ -170,11 +170,12 @@ export class ChatBridge {
              session.abortController.abort();
              return 'Aborting current prompt...';
          }
@@ -77,7 +77,7 @@ index bbb5c50..247d531 100644
          }
          return null;
      }
-@@ -260,6 +261,14 @@ export class ChatBridge {
+@@ -262,6 +263,14 @@ export class ChatBridge {
              session.runDone = run.then(() => undefined, () => undefined);
              result = await run;
          }
@@ -92,7 +92,7 @@ index bbb5c50..247d531 100644
          finally {
              await cleanupBridgeAttachments(queued.message.attachments);
          }
-@@ -566,8 +575,26 @@ function runPrompt(options) {
+@@ -570,8 +579,26 @@ function runPrompt(options) {
  }
  function channelPromptSessionFile(cwd, message, sessionId) {
      const sessionFile = channelSessionFilePath(cwd, message, sessionId);
@@ -121,7 +121,7 @@ index bbb5c50..247d531 100644
      return sessionFile;
  }
  /** Deterministic per-conversation session path; `/new` deletes exactly this file. */
-@@ -576,7 +603,7 @@ function channelSessionFilePath(cwd, message, sessionId) {
+@@ -580,7 +607,7 @@ function channelSessionFilePath(cwd, message, sessionId) {
          .update(`${message.adapter}:${sessionId}`)
          .digest('hex')
          .slice(0, 24);
@@ -131,10 +131,10 @@ index bbb5c50..247d531 100644
  function formatBridgeErrorReply(error) {
      const message = error?.trim();
 diff --git a/dist/config.js b/dist/config.js
-index 1c02fba..2e4a32d 100644
+index 28dd8ba..3699415 100644
 --- a/dist/config.js
 +++ b/dist/config.js
-@@ -68,6 +68,17 @@ export function loadChannelConfig(cwd, projectTrusted = false) {
+@@ -71,6 +71,17 @@ export function loadChannelConfig(cwd, projectTrusted = false) {
      const local = settingsFiles.reduce((merged, path) => mergeChannelConfig(merged, section(readSettingsFile(path))), {});
      const merged = mergeChannelConfig(config, local);
      applyEnvOverrides(merged);
@@ -163,10 +163,10 @@ index ae41629..d93863e 100644
  //# sourceMappingURL=index.d.ts.map
 \ No newline at end of file
 diff --git a/dist/index.js b/dist/index.js
-index 4c57e2d..ce1e06b 100644
+index ca94bf8..24fa3f6 100644
 --- a/dist/index.js
 +++ b/dist/index.js
-@@ -3,6 +3,7 @@ import { Type } from 'typebox';
+@@ -4,6 +4,7 @@ import { Type } from 'typebox';
  import { ChatBridge } from './bridge.js';
  import { loadChannelConfig, updateLocalChannelConfig } from './config.js';
  import { ChannelRegistry } from './registry.js';

@@ -3,8 +3,8 @@
   "private": true,
   "dependencies": {
     "pi-web-access": "0.48.0",
-    "pi-subagents": "0.89.1",
-    "@juicesharp/rpiv-todo": "2.15.0",
-    "pi-lens": "4.5.0"
+    "pi-subagents": "0.90.0",
+    "@juicesharp/rpiv-todo": "2.16.0",
+    "pi-lens": "4.5.3"
   }
 }

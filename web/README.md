@@ -1,6 +1,6 @@
 # Web 依赖
 
-Web 使用 [agegr/pi-web](https://github.com/agegr/pi-web) `0.18.0`，源码固定到发布标签 `v0.18.0` 对应的提交 `2daa0d131eae6c2fd8c2a80872eee01ea3c7a0a1`。上游八个 Pi 系列依赖（含 `pi-schema`）统一锁定为 `1.6.0`，与主项目一致。
+Web 使用 [agegr/pi-web](https://github.com/agegr/pi-web) `0.20.0`，源码固定到发布标签 `v0.20.0` 对应的提交 `ef517d7c86c6f2fbc66a901d6ff2f2215f905116`。上游八个 Pi 系列依赖（含 `pi-schema`）统一锁定为 `1.7.0`，与主项目一致。
 
 ## 构建与运行
 
