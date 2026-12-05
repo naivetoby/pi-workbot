@@ -1,5 +1,5 @@
 diff --git a/package.json b/package.json
-index 20bc90c..199b0df 100644
+index 8ce7b02..b34b2ad 100644
 --- a/package.json
 +++ b/package.json
 @@ -83,6 +83,7 @@
@@ -93,7 +93,7 @@ index 0000000..a814b6a
 +  });
 +}
 diff --git a/app/layout.tsx b/app/layout.tsx
-index 5379356..4b19b8d 100644
+index ebf92a4..66b2034 100644
 --- a/app/layout.tsx
 +++ b/app/layout.tsx
 @@ -1,5 +1,5 @@
@@ -103,9 +103,9 @@ index 5379356..4b19b8d 100644
  import { PwaRegistration } from "@/components/PwaRegistration";
  import { THEME_INIT_SCRIPT } from "@/lib/theme";
  import "katex/dist/katex.min.css";
-@@ -8,8 +8,10 @@ import "./settings.css";
- import "./sidebar.css";
- import "./sidebar-menu.css";
+@@ -11,8 +11,10 @@ import "./debug-panel.css";
+ import "./system-panels.css";
+ import "./session-info.css";
  
 -const notoSansMono = Noto_Sans_Mono({
 -  subsets: ["latin", "cyrillic"],
@@ -117,18 +117,18 @@ index 5379356..4b19b8d 100644
    display: "swap",
  });
 diff --git a/components/AppShell.tsx b/components/AppShell.tsx
-index e0ff123..0d7c6f7 100644
+index 41685f5..3f2a842 100644
 --- a/components/AppShell.tsx
 +++ b/components/AppShell.tsx
-@@ -6,6 +6,7 @@ import { useGlobalKeyboardShortcuts } from "@/hooks/useKeyboardShortcuts";
- import { OpenSessionContext } from "./open-session-context";
+@@ -8,6 +8,7 @@ import { OpenSessionContext } from "./open-session-context";
  import { SessionSidebar, type SelectSessionOptions, type SessionSidebarControl } from "./SessionSidebar";
  import { ChatWindow } from "./ChatWindow";
+ import { EMPTY_CHAT_TOOLBAR_STATE, type ChatToolbarFeed } from "@/lib/chat-toolbar-feed";
 +import { WorkbotTerminalAccess } from "./WorkbotTerminalAccess";
  import { NewSessionContextBar, type NewSessionContextControl } from "./NewSessionContextBar";
  import type { ChatScrollPosition } from "@/lib/chat-scroll-position";
  import { FileViewer } from "./FileViewer";
-@@ -2952,8 +2953,10 @@ export function AppShell() {
+@@ -2913,8 +2914,10 @@ export function AppShell() {
          {/* Chat content */}
          <div style={{ flex: 1, overflow: "hidden", position: "relative" }}>
            {showChat ? (
@@ -140,7 +140,7 @@ index e0ff123..0d7c6f7 100644
                session={selectedSession}
                searchTarget={searchTarget?.sessionId === selectedSession?.id ? searchTarget : null}
                onSearchTargetHandled={handleSearchTargetHandled}
-@@ -2993,6 +2996,7 @@ export function AppShell() {
+@@ -2949,6 +2952,7 @@ export function AppShell() {
                unlockAudio={unlockAudio}
                holdAudio={holdAudio}
              />
@@ -470,7 +470,7 @@ index 0301dba..c1ae301 100644
    return script
      ? { command: execPath, args: [script, ...args] }
 diff --git a/lib/pi-sdk-internals.ts b/lib/pi-sdk-internals.ts
-index ac8d636..7d9ebfc 100644
+index db39ae7..05ec91e 100644
 --- a/lib/pi-sdk-internals.ts
 +++ b/lib/pi-sdk-internals.ts
 @@ -10,9 +10,8 @@ import {
@@ -542,30 +542,18 @@ index ac8d636..7d9ebfc 100644
    return realpathSync(join(manifestPath, ".."));
  }
 diff --git a/lib/rpc-manager.ts b/lib/rpc-manager.ts
-index 20d63bf..8a897f9 100644
+index d430005..fe1f547 100644
 --- a/lib/rpc-manager.ts
 +++ b/lib/rpc-manager.ts
-@@ -7,6 +7,7 @@ import { isDeepStrictEqual } from "util";
- import { validateAgentImages } from "./image-attachments";
- import { EXTENSION_REPORTED_CODE } from "./agent-client";
- import { cwdMissingError } from "./missing-cwd";
+@@ -1,6 +1,7 @@
+ import type { ThinkingLevel } from "@earendil-works/pi-agent-core";
+ import { createAgentSessionFromServices, createAgentSessionServices, createEventBus, getAgentDir, initTheme, SessionManager, SettingsManager, type ModelRuntime } from "@earendil-works/pi-coding-agent";
+ import { randomUUID } from "crypto";
 +import { readWorkbotOrigin } from "./workbot-origin";
- import { invalidateModelsCache } from "./models-cache";
- import { invalidateModelRuntimeWithExtensions } from "./model-runtime";
+ import { existsSync } from "fs";
  import { llamaCppExtension } from "./pi-sdk-internals";
-@@ -598,6 +599,11 @@ export class AgentSessionWrapper {
-       || this.manualCompactionWork.size > 0 || this.shellRunning);
-   }
- 
-+  canDetachForTerminal(): boolean {
-+    return this.isAlive() && !this.isRunning() && this.activeMutatingCommands === 0
-+      && (!this.extensionBindingPromise || this.extensionsBound);
-+  }
-+
-   /**
-    * True while an extension's blocking dialog is unanswered: select, confirm,
-    * input, editor, or a custom overlay still open. The run is parked on a promise
-@@ -3435,6 +3441,7 @@ export function getRpcSessionInfos(options: { includeTransient?: boolean } = {})
+ import { resolveVisibleModels, selectInitialModelScope } from "./model-scope";
+@@ -473,6 +474,7 @@ export function getRpcSessionInfos(options: { includeTransient?: boolean } = {})
  
      sessions.push({
        path: sessionFile ?? "",
@@ -573,6 +561,22 @@ index 20d63bf..8a897f9 100644
        id: header?.id ?? session.sessionId,
        cwd: header?.cwd ?? session.cwd,
        name: manager.getSessionName(),
+diff --git a/lib/agent-session-wrapper.ts b/lib/agent-session-wrapper.ts
+index 4bb6ac0..21d6ff5 100644
+--- a/lib/agent-session-wrapper.ts
++++ b/lib/agent-session-wrapper.ts
+@@ -577,6 +577,11 @@ export class AgentSessionWrapper {
+     return this.inner.isBashRunning || this.userBashPending;
+   }
+ 
++  canDetachForTerminal(): boolean {
++    return this.isAlive() && !this.isRunning() && this.activeMutatingCommands === 0
++      && (!this.extensionBindingPromise || this.extensionsBound);
++  }
++
+   isRunning(): boolean {
+     return this._alive && (this.pendingPromptCount > 0 || this.inner.isStreaming || this.inner.isCompacting
+       || this.manualCompactionWork.size > 0 || this.shellRunning);
 diff --git a/lib/terminal-bun-pty.ts b/lib/terminal-bun-pty.ts
 new file mode 100644
 index 0000000..89616bf
@@ -739,7 +743,7 @@ index 0000000..89616bf
 +  };
 +}
 diff --git a/lib/terminal-manager.ts b/lib/terminal-manager.ts
-index 752b35d..65eee2c 100644
+index d5e8634..285aaf7 100644
 --- a/lib/terminal-manager.ts
 +++ b/lib/terminal-manager.ts
 @@ -1,9 +1,11 @@
@@ -768,7 +772,7 @@ index 752b35d..65eee2c 100644
    offset: number;
    exited: boolean;
    exitCode: number | null;
-@@ -98,11 +101,13 @@ export function createTerminal(cwd: string, cols: number, rows: number, id: stri
+@@ -106,11 +109,13 @@ export function createTerminal(cwd: string, cols: number, rows: number, id: stri
      if (!samePath(existing.cwd, cwd)) throw new Error("Terminal belongs to a different workspace");
      return id;
    }
@@ -785,7 +789,7 @@ index 752b35d..65eee2c 100644
    } catch (error) {
      throw new Error(
        `Cannot load the node-pty native terminal module for ${process.platform}-${process.arch}. ` +
-@@ -126,6 +131,7 @@ export function createTerminal(cwd: string, cols: number, rows: number, id: stri
+@@ -134,6 +139,7 @@ export function createTerminal(cwd: string, cols: number, rows: number, id: stri
      cwd,
      listeners: new Set(),
      backlog: "",
@@ -793,7 +797,7 @@ index 752b35d..65eee2c 100644
      offset: 0,
      exited: false,
      exitCode: null,
-@@ -137,6 +143,7 @@ export function createTerminal(cwd: string, cols: number, rows: number, id: stri
+@@ -145,6 +151,7 @@ export function createTerminal(cwd: string, cols: number, rows: number, id: stri
    scheduleCleanup(id, record);
  
    pty.onData((data) => {
@@ -801,7 +805,7 @@ index 752b35d..65eee2c 100644
      record.backlog = (record.backlog + data).slice(-MAX_BACKLOG);
      record.offset += data.length;
      emit(record, { type: "output", data, offset: record.offset });
-@@ -221,6 +228,16 @@ export function writeTerminal(id: string, data: string): boolean {
+@@ -229,6 +236,16 @@ export function writeTerminal(id: string, data: string): boolean {
    return true;
  }
  
@@ -1322,10 +1326,10 @@ index d9eba3f..f633d86 100644
        "dom",
        "dom.iterable",
 diff --git a/app/api/sessions/[id]/route.ts b/app/api/sessions/[id]/route.ts
-index 87ba1b3..be1a755 100644
+index a12615a..d976f5f 100644
 --- a/app/api/sessions/[id]/route.ts
 +++ b/app/api/sessions/[id]/route.ts
-@@ -19,6 +19,7 @@ import type { SessionEntry } from "@/lib/types";
+@@ -18,6 +18,7 @@ import { computeSessionRevision } from "@/lib/session-revision";
  import { readSubagentRun, readSubagentSessionResources } from "@/lib/subagents";
  import { readSideRelation, sideOwnEntries } from "@/lib/side-session";
  import { readSessionToolSelection } from "@/lib/session-tool-selection";
@@ -1333,8 +1337,8 @@ index 87ba1b3..be1a755 100644
  import { deleteSessions } from "@/lib/session-delete";
  import { attachTranscriptNotices, readSessionTranscriptNotices } from "@/lib/transcript-notices-server";
  
-@@ -115,6 +116,7 @@ export async function GET(
-       ?? readSessionToolSelection(entries as never);
+@@ -114,6 +115,7 @@ export async function GET(
+       ?? readSessionToolSelection(entries);
      const info = header ? (await attachSessionProjectInfo([{
        path: filePath,
 +      origin: readWorkbotOrigin(entries, header.id),
@@ -1342,7 +1346,7 @@ index 87ba1b3..be1a755 100644
        cwd: header.cwd ?? "",
        name: sessionName,
 diff --git a/lib/session-reader.ts b/lib/session-reader.ts
-index 674d493..548bd0f 100644
+index 5429037..823adf0 100644
 --- a/lib/session-reader.ts
 +++ b/lib/session-reader.ts
 @@ -22,6 +22,8 @@ import { checkSessionMembership, listSessionsIncremental, scanSessionFileInfo, t
@@ -1399,16 +1403,16 @@ index 674d493..548bd0f 100644
  
  /**
 diff --git a/lib/types.ts b/lib/types.ts
-index b79f812..d814ae6 100644
+index 4b666ce..4b0cd56 100644
 --- a/lib/types.ts
 +++ b/lib/types.ts
 @@ -1,3 +1,5 @@
 +import type { WorkbotOrigin } from "./workbot-origin";
 +
- // Types mirrored from pi-mono coding-agent session-manager
- 
- export interface SessionHeader {
-@@ -357,6 +359,7 @@ export interface SessionTreeNode {
+ // Session file entries are pi's own (the SDK's session-manager types): what `SessionManager`
+ // reads and writes, raw. The message and content types below are pi-web's display shape, the
+ // one the page renders after normalizeToolCalls() converts a raw message: tool calls by
+@@ -274,6 +276,7 @@ export interface SessionTreeNode {
  }
  
  export interface SessionInfo {
@@ -1776,19 +1780,19 @@ index 0000000..79c5200
 +  return { kind: "im", adapter: data.adapter };
 +}
 diff --git a/components/TerminalPanel.tsx b/components/TerminalPanel.tsx
-index 1541d6e..141183e 100644
+index 30a391b..1fcb26b 100644
 --- a/components/TerminalPanel.tsx
 +++ b/components/TerminalPanel.tsx
-@@ -20,6 +20,8 @@ import {
- } from "@/lib/terminal-extra-keys";
+@@ -13,6 +13,8 @@ import { pageId, trackEventSource } from "@/lib/page-debug";
+ import { applyTerminalModifiers, terminalExtraKeySequence, type TerminalExtraKey } from "@/lib/terminal-extra-keys";
  import type { TerminalEvent } from "@/lib/terminal-manager";
  import { TERMINAL_XTERM_THEMES } from "@/lib/terminal-theme";
 +import { createTerminalThemeSync } from "@/lib/workbot-terminal-theme";
 +import { attachTerminalInput, focusTerminalOnDesktop } from "@/lib/workbot-terminal-input";
- import { TerminalExtraKeys, useTerminalExtraKeysVisible } from "./TerminalExtraKeys";
+ import { TerminalExtraKeys, useTerminalExtraKeysVisible, useTerminalModifiers } from "./TerminalExtraKeys";
  import type { TerminalTab } from "./terminal-tab-state";
  
-@@ -31,12 +33,6 @@ interface Props {
+@@ -24,12 +26,6 @@ interface Props {
    onCloseError: () => void;
  }
  
@@ -1801,7 +1805,7 @@ index 1541d6e..141183e 100644
  export function TerminalPanel({ tab, active, onRestart, onClosed, onCloseError }: Props) {
    const { t } = useI18n();
    const { id, cwd, restored } = tab;
-@@ -44,6 +40,7 @@ export function TerminalPanel({ tab, active, onRestart, onClosed, onCloseError }
+@@ -37,6 +33,7 @@ export function TerminalPanel({ tab, active, onRestart, onClosed, onCloseError }
    const terminalRef = useRef<Terminal | null>(null);
    const startRef = useRef<Promise<void>>(Promise.resolve());
    const writerRef = useRef<ReturnType<typeof createTerminalWriter> | null>(null);
@@ -1809,7 +1813,7 @@ index 1541d6e..141183e 100644
    const callbacksRef = useRef({ onClosed, onCloseError });
    callbacksRef.current = { onClosed, onCloseError };
    const [status, setStatus] = useState<"connecting" | "ready" | "exited" | "error">("connecting");
-@@ -124,6 +121,7 @@ export function TerminalPanel({ tab, active, onRestart, onClosed, onCloseError }
+@@ -103,6 +100,7 @@ export function TerminalPanel({ tab, active, onRestart, onClosed, onCloseError }
      const fit = new FitAddon();
      terminal.loadAddon(fit);
      terminal.open(container);
@@ -1817,7 +1821,7 @@ index 1541d6e..141183e 100644
      terminal.attachCustomKeyEventHandler((event) => {
        if (event.type !== "keydown") return true;
        const key = event.key.toLowerCase();
-@@ -140,6 +138,8 @@ export function TerminalPanel({ tab, active, onRestart, onClosed, onCloseError }
+@@ -119,6 +117,8 @@ export function TerminalPanel({ tab, active, onRestart, onClosed, onCloseError }
        setStatus("error");
      });
      writerRef.current = writer;
@@ -1826,7 +1830,7 @@ index 1541d6e..141183e 100644
      const onData = terminal.onData((data) => {
        if (connected && !exited && !inputFailed && !drawingHistory) writer.write(applyTerminalModifiers(data, consumeModifiers()));
      });
-@@ -187,6 +187,7 @@ export function TerminalPanel({ tab, active, onRestart, onClosed, onCloseError }
+@@ -166,6 +166,7 @@ export function TerminalPanel({ tab, active, onRestart, onClosed, onCloseError }
          } else {
            exited = true;
            connected = false;
@@ -1834,7 +1838,7 @@ index 1541d6e..141183e 100644
            terminal.options.disableStdin = true;
            events?.close();
            setExitCode(event.type === "exit" ? event.exitCode : null);
-@@ -198,15 +199,17 @@ export function TerminalPanel({ tab, active, onRestart, onClosed, onCloseError }
+@@ -177,15 +178,17 @@ export function TerminalPanel({ tab, active, onRestart, onClosed, onCloseError }
          awaitingHistory = restored || reconnectKey > 0 || offset !== undefined;
          connected = true;
          if (inputFailed) return;
@@ -1853,7 +1857,7 @@ index 1541d6e..141183e 100644
          terminal.options.disableStdin = true;
          setStatus(events?.readyState === EventSource.CLOSED ? "error" : "connecting");
        };
-@@ -233,6 +236,7 @@ export function TerminalPanel({ tab, active, onRestart, onClosed, onCloseError }
+@@ -212,6 +215,7 @@ export function TerminalPanel({ tab, active, onRestart, onClosed, onCloseError }
  
      const pageHide = () => {
        connected = false;
@@ -1861,7 +1865,7 @@ index 1541d6e..141183e 100644
        terminal.options.disableStdin = true;
        events?.close();
        if (!exited && !inputFailed) setStatus("connecting");
-@@ -244,6 +248,8 @@ export function TerminalPanel({ tab, active, onRestart, onClosed, onCloseError }
+@@ -223,6 +227,8 @@ export function TerminalPanel({ tab, active, onRestart, onClosed, onCloseError }
      window.addEventListener("online", connect);
      return () => {
        disposed = true;
@@ -1870,7 +1874,7 @@ index 1541d6e..141183e 100644
        events?.close();
        void writer.stop();
        resizeObserver.disconnect();
-@@ -254,6 +260,7 @@ export function TerminalPanel({ tab, active, onRestart, onClosed, onCloseError }
+@@ -233,6 +239,7 @@ export function TerminalPanel({ tab, active, onRestart, onClosed, onCloseError }
        window.removeEventListener("pageshow", pageShow);
        window.removeEventListener("offline", pageHide);
        window.removeEventListener("online", connect);
@@ -1878,7 +1882,7 @@ index 1541d6e..141183e 100644
        terminal.dispose();
        terminalRef.current = null;
        refitRef.current = () => {};
-@@ -261,7 +268,7 @@ export function TerminalPanel({ tab, active, onRestart, onClosed, onCloseError }
+@@ -240,7 +247,7 @@ export function TerminalPanel({ tab, active, onRestart, onClosed, onCloseError }
    }, [id, cwd, restored, reconnectKey, consumeModifiers]);
  
    useEffect(() => {
@@ -1887,7 +1891,7 @@ index 1541d6e..141183e 100644
    }, [theme]);
  
    useEffect(() => {
-@@ -273,7 +280,7 @@ export function TerminalPanel({ tab, active, onRestart, onClosed, onCloseError }
+@@ -252,7 +259,7 @@ export function TerminalPanel({ tab, active, onRestart, onClosed, onCloseError }
    }, [fontSize]);
  
    useEffect(() => {
