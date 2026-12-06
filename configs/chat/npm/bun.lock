@@ -8,7 +8,7 @@
         "@juicesharp/rpiv-todo": "2.16.0",
         "@lhlyu/pi-kit": "0.3.0",
         "@narumitw/pi-usage": "0.70.6",
-        "pi-cc-extensions": "1.0.24",
+        "pi-cc-extensions": "1.0.25",
         "pi-lens": "4.5.3",
         "pi-subagents": "0.90.0",
         "pi-web-access": "0.48.0",
@@ -600,7 +600,7 @@
 
     "path-to-regexp": ["path-to-regexp@8.4.2", "https://registry.npmmirror.com/path-to-regexp/-/path-to-regexp-8.4.2.tgz", {}, "sha512-qRcuIdP69NPm4qbACK+aDogI5CBDMi1jKe0ry5rSQJz8JVLsC7jV8XpiJjGRLLol3N+R5ihGYcrPLTno6pAdBA=="],
 
-    "pi-cc-extensions": ["pi-cc-extensions@1.0.24", "https://registry.npmmirror.com/pi-cc-extensions/-/pi-cc-extensions-1.0.24.tgz", { "dependencies": { "@shikijs/cli": "^4.0.2", "grok-mermaid": "^0.2.2", "jiti": "^2.7.0" }, "peerDependencies": { "@earendil-works/pi-ai": "*", "@earendil-works/pi-coding-agent": "*", "@earendil-works/pi-tui": "*" } }, "sha512-YxE8GHYSDGjU/BKmb764JlgqsZtIbpDpTiE0ekB1HeutpcI7lzlOdghdbsmrkths+KTiyGCl2HHuujtRnp5N3w=="],
+    "pi-cc-extensions": ["pi-cc-extensions@1.0.25", "https://registry.npmmirror.com/pi-cc-extensions/-/pi-cc-extensions-1.0.25.tgz", { "dependencies": { "@shikijs/cli": "^4.0.2", "grok-mermaid": "^0.2.2", "jiti": "^2.7.0" }, "peerDependencies": { "@earendil-works/pi-ai": "*", "@earendil-works/pi-coding-agent": "*", "@earendil-works/pi-tui": "*" } }, "sha512-y40brmlwULQfxZXUEWiqc6+YmggF6Uby5igwvZN0F6UHrbszh6yUKj36AvnbDT2mYgK48v1xQdwOC1g/A6Qrfw=="],
 
     "pi-lens": ["pi-lens@4.5.3", "https://registry.npmmirror.com/pi-lens/-/pi-lens-4.5.3.tgz", { "dependencies": { "@ast-grep/cli": "0.51.3", "@ast-grep/napi": "^0.51.0", "js-yaml": "^5.2.2", "minimatch": "^11.0.4", "pidusage": "^4.0.1", "vscode-jsonrpc": "^10.0.0" }, "optionalDependencies": { "jiti": "^2.7.0", "web-tree-sitter": "0.25.10" }, "peerDependencies": { "@earendil-works/pi-coding-agent": "*", "@earendil-works/pi-tui": "*", "typebox": "^1.0.0" }, "optionalPeers": ["@earendil-works/pi-coding-agent", "@earendil-works/pi-tui", "typebox"], "bin": { "pi-lens": "dist/mcp/cli.js", "pi-lens-mcp": "dist/mcp/server.js", "pi-lens-analyze": "dist/mcp/analyze-cli.js" } }, "sha512-4zq3oOuMm1BxAREDufVjevzCWUANNoJDbYrmXXrFlS5lT206X6EX0VZ7bC8Z9VH7uS1aMVkWjdxf24MFQeFdqQ=="],
 

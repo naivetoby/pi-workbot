@@ -9,7 +9,7 @@
     "npm:@juicesharp/rpiv-todo@2.16.0",
     "npm:pi-lens@4.5.3",
     "npm:@lhlyu/pi-kit@0.3.0",
-    "npm:pi-cc-extensions@1.0.24",
+    "npm:pi-cc-extensions@1.0.25",
     "npm:@narumitw/pi-usage@0.70.6"
   ],
   "npmCommand": ["bun"],

@@ -7,7 +7,7 @@
     "@juicesharp/rpiv-todo": "2.16.0",
     "pi-lens": "4.5.3",
     "@lhlyu/pi-kit": "0.3.0",
-    "pi-cc-extensions": "1.0.24",
+    "pi-cc-extensions": "1.0.25",
     "@narumitw/pi-usage": "0.70.6"
   }
 }
