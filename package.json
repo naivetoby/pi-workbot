@@ -25,31 +25,31 @@
     "check": "oxfmt --check . && oxlint --deny-warnings src scripts test && tsc --noEmit && bun test"
   },
   "dependencies": {
-    "@amaster.ai/pi-channels": "0.1.44",
-    "@earendil-works/pi-coding-agent": "1.8.0",
+    "@amaster.ai/pi-channels": "0.1.46",
+    "@earendil-works/pi-coding-agent": "1.10.0",
     "typebox": "1.4.6"
   },
   "devDependencies": {
-    "@earendil-works/pi-ai": "1.8.0",
+    "@earendil-works/pi-ai": "1.10.0",
     "@types/bun": "1.4.4",
     "oxfmt": "0.78.0",
     "oxlint": "1.93.0",
     "typescript": "7.0.2"
   },
   "overrides": {
-    "@earendil-works/pi-agent-core": "1.8.0",
-    "@earendil-works/pi-ai": "1.8.0",
-    "@earendil-works/pi-codemode": "1.8.0",
-    "@earendil-works/pi-coding-agent": "1.8.0",
-    "@earendil-works/pi-mcp": "1.8.0",
-    "@earendil-works/pi-schema": "1.8.0",
-    "@earendil-works/pi-telemetry": "1.8.0",
-    "@earendil-works/pi-tui": "1.8.0"
+    "@earendil-works/pi-agent-core": "1.10.0",
+    "@earendil-works/pi-ai": "1.10.0",
+    "@earendil-works/pi-codemode": "1.10.0",
+    "@earendil-works/pi-coding-agent": "1.10.0",
+    "@earendil-works/pi-mcp": "1.10.0",
+    "@earendil-works/pi-schema": "1.10.0",
+    "@earendil-works/pi-telemetry": "1.10.0",
+    "@earendil-works/pi-tui": "1.10.0"
   },
   "engines": {
     "bun": ">=1.4.2"
   },
   "patchedDependencies": {
-    "@amaster.ai/pi-channels@0.1.44": "patches/pi-channels-0.1.44.patch"
+    "@amaster.ai/pi-channels@0.1.46": "patches/pi-channels-0.1.46.patch"
   }
 }

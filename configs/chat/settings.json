@@ -7,10 +7,13 @@
     "npm:pi-web-access@0.48.0",
     "npm:pi-subagents@0.90.0",
     "npm:@juicesharp/rpiv-todo@2.16.0",
-    "npm:pi-lens@4.5.3",
-    "npm:@lhlyu/pi-kit@0.3.0",
-    "npm:pi-cc-extensions@1.0.25",
-    "npm:@narumitw/pi-usage@0.70.6"
+    "npm:pi-lens@4.6.0",
+    {
+      "source": "npm:@lhlyu/pi-kit@0.4.0",
+      "extensions": ["-src/board-extension.ts"]
+    },
+    "npm:pi-cc-extensions@1.0.26",
+    "npm:@narumitw/pi-usage@0.71.1"
   ],
   "npmCommand": ["bun"],
   "defaultProjectTrust": "always",

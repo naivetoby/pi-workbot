@@ -1,6 +1,6 @@
 # Web 依赖
 
-Web 使用 [agegr/pi-web](https://github.com/agegr/pi-web) `0.21.0`，源码固定到发布标签 `v0.21.0` 对应的提交 `0b010e2df52dfedc249a9b573190c46cd7048efb`。上游八个 Pi 系列依赖（含 `pi-schema`）统一锁定为 `1.8.0`，与主项目一致。
+Web 使用 [agegr/pi-web](https://github.com/agegr/pi-web) `0.22.1`，源码固定到发布标签 `v0.22.1` 对应的提交 `1381231abe43cf14f211e63dfa64e2156bbbc594`。本地补丁将上游八个 Pi 系列依赖（含 `pi-schema`）从 `1.9.1` 统一升级到 `1.10.0`，与主项目一致。
 
 ## 构建与运行
 
@@ -37,7 +37,7 @@ Workbot 自身的补丁包括：
 - 通过内部变量 `PI_WEB_DEFAULT_CWD` 将工作区作为 Web 默认目录，值来自 `WORKBOT_WORKSPACE`。
 - 增加独立 TUI 的启动、状态和代理认证入口；启动前释放空闲 SDK，依据 tmux 状态使用 `WorkbotTranscript` 显示只读记录。上游 0.14 已将 `SubagentViewer` 替换为可交互的 `SessionChatPanel`；本地从 0.13 的 MIT 源码保留精简的只读分页逻辑，复用新版 `MessageView`，只读取 context API，不启动 AgentSession 或连接 Agent SSE。独立页面复用 Pi Web 的终端外观和移动端组件，通过 ttyd 连接 tmux，触摸与输入法适配见 [独立终端依赖](../terminal/README.md)。独立 TUI 与内置 `TerminalPanel` 共用输入法兼容层：候选栏输入通过可取消的 `beforeinput` 提交，避免 xterm 的按键状态漏收延迟确认的文本；输入框内组合输入仍交由 xterm 处理，终端销毁时清理兼容层。内置终端在触屏设备上不自动聚焦，避免首次挂载先聚焦只读输入框、连接后已有焦点却无法唤起键盘；由用户轻点终端触发原生聚焦，桌面端仍在可输入后自动聚焦。验收需在手机浏览器中分别检查首次新建、刷新恢复和切换终端标签后的轻点输入，不以桌面触屏模拟代替软键盘实测。
 - **终端主题**：内置终端与独立 TUI 共用 `lib/workbot-terminal-theme.ts`，连接后切换主题时同步页面配色与 Pi 自动主题。Pi 固定主题沿用 `/settings` 中的选择。
-- 限定上游 tsconfig 的 Node / React 环境类型。
+- 限定上游 tsconfig 的 Node / React 环境类型。源码归档不含 `.git`，为避免 Tailwind 扫描依赖和构建产物，显式排除 `node_modules` 和 `.next`。
 - 将 Google Fonts 改为 `fonts/NotoSansMono.woff2` 本地字体，构建时不再下载字体。字体来自 [google/fonts](https://github.com/google/fonts/tree/097bc1b8c04c3224087c2ae95f7a923859b778cf/ofl/notosansmono)，由 FontTools 4.62.1 转为 WOFF2，许可证见 [fonts/OFL.txt](fonts/OFL.txt)。
 
 ## 更新依赖

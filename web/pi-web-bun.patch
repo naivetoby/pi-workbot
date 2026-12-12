@@ -1,11 +1,34 @@
 diff --git a/package.json b/package.json
-index 8ce7b02..b34b2ad 100644
+index e875c17..29f2ce5 100644
 --- a/package.json
 +++ b/package.json
+@@ -48,14 +48,14 @@
+     "release": "npm version patch -m \"Release v%s\""
+   },
+   "dependencies": {
+-    "@earendil-works/pi-agent-core": "1.9.1",
+-    "@earendil-works/pi-ai": "1.9.1",
+-    "@earendil-works/pi-codemode": "1.9.1",
+-    "@earendil-works/pi-coding-agent": "1.9.1",
+-    "@earendil-works/pi-mcp": "1.9.1",
+-    "@earendil-works/pi-schema": "1.9.1",
+-    "@earendil-works/pi-telemetry": "1.9.1",
+-    "@earendil-works/pi-tui": "1.9.1",
++    "@earendil-works/pi-agent-core": "1.10.0",
++    "@earendil-works/pi-ai": "1.10.0",
++    "@earendil-works/pi-codemode": "1.10.0",
++    "@earendil-works/pi-coding-agent": "1.10.0",
++    "@earendil-works/pi-mcp": "1.10.0",
++    "@earendil-works/pi-schema": "1.10.0",
++    "@earendil-works/pi-telemetry": "1.10.0",
++    "@earendil-works/pi-tui": "1.10.0",
+     "@xterm/addon-fit": "0.11.0",
+     "@xterm/xterm": "6.0.0",
+     "js-yaml": "^5.2.3",
 @@ -83,6 +83,7 @@
      "ansi_up": "^6.0.6",
      "eslint": "^9",
-     "eslint-config-next": "16.4.6",
+     "eslint-config-next": "16.5.1",
 +    "happy-dom": "21.0.4",
      "jiti": "^2.7.0",
      "katex": "^0.16.47",
@@ -117,7 +140,7 @@ index ebf92a4..66b2034 100644
    display: "swap",
  });
 diff --git a/components/AppShell.tsx b/components/AppShell.tsx
-index 41685f5..3f2a842 100644
+index 9bd10e7..84d8d82 100644
 --- a/components/AppShell.tsx
 +++ b/components/AppShell.tsx
 @@ -8,6 +8,7 @@ import { OpenSessionContext } from "./open-session-context";
@@ -128,7 +151,7 @@ index 41685f5..3f2a842 100644
  import { NewSessionContextBar, type NewSessionContextControl } from "./NewSessionContextBar";
  import type { ChatScrollPosition } from "@/lib/chat-scroll-position";
  import { FileViewer } from "./FileViewer";
-@@ -2913,8 +2914,10 @@ export function AppShell() {
+@@ -2922,8 +2923,10 @@ export function AppShell() {
          {/* Chat content */}
          <div style={{ flex: 1, overflow: "hidden", position: "relative" }}>
            {showChat ? (
@@ -140,7 +163,7 @@ index 41685f5..3f2a842 100644
                session={selectedSession}
                searchTarget={searchTarget?.sessionId === selectedSession?.id ? searchTarget : null}
                onSearchTargetHandled={handleSearchTargetHandled}
-@@ -2949,6 +2952,7 @@ export function AppShell() {
+@@ -2958,6 +2961,7 @@ export function AppShell() {
                unlockAudio={unlockAudio}
                holdAudio={holdAudio}
              />
@@ -542,7 +565,7 @@ index db39ae7..05ec91e 100644
    return realpathSync(join(manifestPath, ".."));
  }
 diff --git a/lib/rpc-manager.ts b/lib/rpc-manager.ts
-index d430005..fe1f547 100644
+index 52eb6ae..17a5e69 100644
 --- a/lib/rpc-manager.ts
 +++ b/lib/rpc-manager.ts
 @@ -1,6 +1,7 @@
@@ -553,7 +576,7 @@ index d430005..fe1f547 100644
  import { existsSync } from "fs";
  import { llamaCppExtension } from "./pi-sdk-internals";
  import { resolveVisibleModels, selectInitialModelScope } from "./model-scope";
-@@ -473,6 +474,7 @@ export function getRpcSessionInfos(options: { includeTransient?: boolean } = {})
+@@ -474,6 +475,7 @@ export function getRpcSessionInfos(options: { includeTransient?: boolean } = {})
  
      sessions.push({
        path: sessionFile ?? "",
@@ -562,10 +585,10 @@ index d430005..fe1f547 100644
        cwd: header?.cwd ?? session.cwd,
        name: manager.getSessionName(),
 diff --git a/lib/agent-session-wrapper.ts b/lib/agent-session-wrapper.ts
-index 4bb6ac0..21d6ff5 100644
+index b833585..df62e39 100644
 --- a/lib/agent-session-wrapper.ts
 +++ b/lib/agent-session-wrapper.ts
-@@ -577,6 +577,11 @@ export class AgentSessionWrapper {
+@@ -585,6 +585,11 @@ export class AgentSessionWrapper {
      return this.inner.isBashRunning || this.userBashPending;
    }
  
@@ -743,11 +766,12 @@ index 0000000..89616bf
 +  };
 +}
 diff --git a/lib/terminal-manager.ts b/lib/terminal-manager.ts
-index d5e8634..285aaf7 100644
+index ba03ec7..9257a7c 100644
 --- a/lib/terminal-manager.ts
 +++ b/lib/terminal-manager.ts
-@@ -1,9 +1,11 @@
- import { randomUUID } from "crypto";
+@@ -2,10 +2,12 @@ import { randomUUID } from "crypto";
+ import { execFile } from "child_process";
+ import { readFile } from "fs/promises";
  import { homedir } from "os";
 -import type { IPty } from "node-pty";
 +import type { PtyProcess, PtySpawn } from "./terminal-bun-pty";
@@ -759,7 +783,7 @@ index d5e8634..285aaf7 100644
  
  export type TerminalEvent =
    | { type: "output"; data: string; offset: number; reset?: boolean }
-@@ -13,10 +15,11 @@ export type TerminalEvent =
+@@ -15,10 +17,11 @@ export type TerminalEvent =
  type TerminalListener = (event: TerminalEvent) => void;
  
  interface TerminalRecord {
@@ -772,7 +796,7 @@ index d5e8634..285aaf7 100644
    offset: number;
    exited: boolean;
    exitCode: number | null;
-@@ -106,11 +109,13 @@ export function createTerminal(cwd: string, cols: number, rows: number, id: stri
+@@ -149,11 +152,13 @@ export function createTerminal(cwd: string, cols: number, rows: number, id: stri
      if (!samePath(existing.cwd, cwd)) throw new Error("Terminal belongs to a different workspace");
      return id;
    }
@@ -789,7 +813,7 @@ index d5e8634..285aaf7 100644
    } catch (error) {
      throw new Error(
        `Cannot load the node-pty native terminal module for ${process.platform}-${process.arch}. ` +
-@@ -134,6 +139,7 @@ export function createTerminal(cwd: string, cols: number, rows: number, id: stri
+@@ -177,6 +182,7 @@ export function createTerminal(cwd: string, cols: number, rows: number, id: stri
      cwd,
      listeners: new Set(),
      backlog: "",
@@ -797,7 +821,7 @@ index d5e8634..285aaf7 100644
      offset: 0,
      exited: false,
      exitCode: null,
-@@ -145,6 +151,7 @@ export function createTerminal(cwd: string, cols: number, rows: number, id: stri
+@@ -188,6 +194,7 @@ export function createTerminal(cwd: string, cols: number, rows: number, id: stri
    scheduleCleanup(id, record);
  
    pty.onData((data) => {
@@ -805,7 +829,7 @@ index d5e8634..285aaf7 100644
      record.backlog = (record.backlog + data).slice(-MAX_BACKLOG);
      record.offset += data.length;
      emit(record, { type: "output", data, offset: record.offset });
-@@ -229,6 +236,16 @@ export function writeTerminal(id: string, data: string): boolean {
+@@ -272,6 +279,16 @@ export function writeTerminal(id: string, data: string): boolean {
    return true;
  }
  
@@ -1780,7 +1804,7 @@ index 0000000..79c5200
 +  return { kind: "im", adapter: data.adapter };
 +}
 diff --git a/components/TerminalPanel.tsx b/components/TerminalPanel.tsx
-index 30a391b..1fcb26b 100644
+index 35c796b..166abbd 100644
 --- a/components/TerminalPanel.tsx
 +++ b/components/TerminalPanel.tsx
 @@ -13,6 +13,8 @@ import { pageId, trackEventSource } from "@/lib/page-debug";
@@ -1789,10 +1813,10 @@ index 30a391b..1fcb26b 100644
  import { TERMINAL_XTERM_THEMES } from "@/lib/terminal-theme";
 +import { createTerminalThemeSync } from "@/lib/workbot-terminal-theme";
 +import { attachTerminalInput, focusTerminalOnDesktop } from "@/lib/workbot-terminal-input";
+ import { attachTouchPaste, canReadClipboard, keepPasteOutOfTextarea } from "@/lib/terminal-touch-paste";
  import { TerminalExtraKeys, useTerminalExtraKeysVisible, useTerminalModifiers } from "./TerminalExtraKeys";
  import type { TerminalTab } from "./terminal-tab-state";
- 
-@@ -24,12 +26,6 @@ interface Props {
+@@ -26,12 +28,6 @@ interface Props {
    onCloseError: () => void;
  }
  
@@ -1802,10 +1826,10 @@ index 30a391b..1fcb26b 100644
 -  return window.matchMedia("(pointer: fine)").matches;
 -}
 -
- export function TerminalPanel({ tab, active, onRestart, onClosed, onCloseError }: Props) {
+ export function TerminalPanel({ tab, active, onNew, onRestart, onClosed, onCloseError }: Props) {
    const { t } = useI18n();
    const { id, cwd, restored } = tab;
-@@ -37,6 +33,7 @@ export function TerminalPanel({ tab, active, onRestart, onClosed, onCloseError }
+@@ -39,6 +35,7 @@ export function TerminalPanel({ tab, active, onNew, onRestart, onClosed, onClose
    const terminalRef = useRef<Terminal | null>(null);
    const startRef = useRef<Promise<void>>(Promise.resolve());
    const writerRef = useRef<ReturnType<typeof createTerminalWriter> | null>(null);
@@ -1813,15 +1837,15 @@ index 30a391b..1fcb26b 100644
    const callbacksRef = useRef({ onClosed, onCloseError });
    callbacksRef.current = { onClosed, onCloseError };
    const [status, setStatus] = useState<"connecting" | "ready" | "exited" | "error">("connecting");
-@@ -103,6 +100,7 @@ export function TerminalPanel({ tab, active, onRestart, onClosed, onCloseError }
+@@ -112,6 +109,7 @@ export function TerminalPanel({ tab, active, onNew, onRestart, onClosed, onClose
      const fit = new FitAddon();
      terminal.loadAddon(fit);
      terminal.open(container);
 +    const detachInput = attachTerminalInput(terminal);
-     terminal.attachCustomKeyEventHandler((event) => {
-       if (event.type !== "keydown") return true;
-       const key = event.key.toLowerCase();
-@@ -119,6 +117,8 @@ export function TerminalPanel({ tab, active, onRestart, onClosed, onCloseError }
+     const screen = terminal.element?.querySelector<HTMLElement>(".xterm-screen");
+     const detachTouchPaste = terminal.element && screen && terminal.textarea && window.matchMedia("(any-pointer: coarse)").matches
+       ? attachTouchPaste(terminal.element, screen, terminal.textarea)
+@@ -133,6 +131,8 @@ export function TerminalPanel({ tab, active, onNew, onRestart, onClosed, onClose
        setStatus("error");
      });
      writerRef.current = writer;
@@ -1830,7 +1854,7 @@ index 30a391b..1fcb26b 100644
      const onData = terminal.onData((data) => {
        if (connected && !exited && !inputFailed && !drawingHistory) writer.write(applyTerminalModifiers(data, consumeModifiers()));
      });
-@@ -166,6 +166,7 @@ export function TerminalPanel({ tab, active, onRestart, onClosed, onCloseError }
+@@ -180,6 +180,7 @@ export function TerminalPanel({ tab, active, onNew, onRestart, onClosed, onClose
          } else {
            exited = true;
            connected = false;
@@ -1838,7 +1862,7 @@ index 30a391b..1fcb26b 100644
            terminal.options.disableStdin = true;
            events?.close();
            setExitCode(event.type === "exit" ? event.exitCode : null);
-@@ -177,15 +178,17 @@ export function TerminalPanel({ tab, active, onRestart, onClosed, onCloseError }
+@@ -191,15 +192,17 @@ export function TerminalPanel({ tab, active, onNew, onRestart, onClosed, onClose
          awaitingHistory = restored || reconnectKey > 0 || offset !== undefined;
          connected = true;
          if (inputFailed) return;
@@ -1857,7 +1881,7 @@ index 30a391b..1fcb26b 100644
          terminal.options.disableStdin = true;
          setStatus(events?.readyState === EventSource.CLOSED ? "error" : "connecting");
        };
-@@ -212,6 +215,7 @@ export function TerminalPanel({ tab, active, onRestart, onClosed, onCloseError }
+@@ -226,6 +229,7 @@ export function TerminalPanel({ tab, active, onNew, onRestart, onClosed, onClose
  
      const pageHide = () => {
        connected = false;
@@ -1865,7 +1889,7 @@ index 30a391b..1fcb26b 100644
        terminal.options.disableStdin = true;
        events?.close();
        if (!exited && !inputFailed) setStatus("connecting");
-@@ -223,6 +227,8 @@ export function TerminalPanel({ tab, active, onRestart, onClosed, onCloseError }
+@@ -237,6 +241,8 @@ export function TerminalPanel({ tab, active, onNew, onRestart, onClosed, onClose
      window.addEventListener("online", connect);
      return () => {
        disposed = true;
@@ -1874,15 +1898,15 @@ index 30a391b..1fcb26b 100644
        events?.close();
        void writer.stop();
        resizeObserver.disconnect();
-@@ -233,6 +239,7 @@ export function TerminalPanel({ tab, active, onRestart, onClosed, onCloseError }
-       window.removeEventListener("pageshow", pageShow);
-       window.removeEventListener("offline", pageHide);
+@@ -249,6 +255,7 @@ export function TerminalPanel({ tab, active, onNew, onRestart, onClosed, onClose
        window.removeEventListener("online", connect);
+       detachTouchPaste();
+       detachPasteGuard();
 +      detachInput();
        terminal.dispose();
        terminalRef.current = null;
        refitRef.current = () => {};
-@@ -240,7 +247,7 @@ export function TerminalPanel({ tab, active, onRestart, onClosed, onCloseError }
+@@ -256,7 +263,7 @@ export function TerminalPanel({ tab, active, onNew, onRestart, onClosed, onClose
    }, [id, cwd, restored, reconnectKey, consumeModifiers]);
  
    useEffect(() => {
@@ -1891,7 +1915,7 @@ index 30a391b..1fcb26b 100644
    }, [theme]);
  
    useEffect(() => {
-@@ -252,7 +259,7 @@ export function TerminalPanel({ tab, active, onRestart, onClosed, onCloseError }
+@@ -268,7 +275,7 @@ export function TerminalPanel({ tab, active, onNew, onRestart, onClosed, onClose
    }, [fontSize]);
  
    useEffect(() => {
@@ -2388,10 +2412,10 @@ index 0000000..7fc41b6
 +}
 diff --git a/lib/workbot-terminal-theme.test.mjs b/lib/workbot-terminal-theme.test.mjs
 new file mode 100644
-index 0000000..0e10229
+index 0000000..9cd4fb8
 --- /dev/null
 +++ b/lib/workbot-terminal-theme.test.mjs
-@@ -0,0 +1,277 @@
+@@ -0,0 +1,278 @@
 +import assert from 'node:assert/strict'
 +import { readFileSync } from 'node:fs'
 +import { Script, createContext } from 'node:vm'
@@ -2497,6 +2521,7 @@ index 0000000..0e10229
 +  }
 +  const manager = loadModule('./terminal-manager.ts', {
 +    crypto: { randomUUID: () => 'fixture' }, os: { homedir: () => '/tmp' },
++    child_process: {}, 'fs/promises': {},
 +    '@earendil-works/pi-coding-agent': {}, './paths': { samePath: (a, b) => a === b },
 +    './terminal-bun-pty': { spawnBunPty: () => pty },
 +    './workbot-terminal-theme': { createTerminalThemeTracker, terminalThemeReport },
@@ -2809,3 +2834,16 @@ index 0000000..16e38a9
 +    },
 +  }
 +}
+diff --git a/app/globals.css b/app/globals.css
+index b82e11d..065127c 100644
+--- a/app/globals.css
++++ b/app/globals.css
+@@ -1,5 +1,8 @@
+ @import "@xterm/xterm/css/xterm.css";
+ @import "tailwindcss";
++/* The unpacked archive has no .git directory, so do not rely on .gitignore. */
++@source not "../node_modules";
++@source not "../.next";
+ /* demo/ is a separate project; keep its sources out of this app's class scan. */
+ @source not "../demo";
+ /* Agent worktrees: scanning them makes webpack snapshot their symlinked

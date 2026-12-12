@@ -5,9 +5,9 @@
     "pi-web-access": "0.48.0",
     "pi-subagents": "0.90.0",
     "@juicesharp/rpiv-todo": "2.16.0",
-    "pi-lens": "4.5.3",
-    "@lhlyu/pi-kit": "0.3.0",
-    "pi-cc-extensions": "1.0.25",
-    "@narumitw/pi-usage": "0.70.6"
+    "pi-lens": "4.6.0",
+    "@lhlyu/pi-kit": "0.4.0",
+    "pi-cc-extensions": "1.0.26",
+    "@narumitw/pi-usage": "0.71.1"
   }
 }

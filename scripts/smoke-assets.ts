@@ -1,4 +1,5 @@
 // @env node
+import * as Bun from 'bun'
 import assert from 'node:assert/strict'
 import { mkdtemp, readdir, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -70,12 +71,25 @@ try {
   const { extensions, errors } = loader.getExtensions()
   assert.deepEqual(errors, [], `所有插件都应离线加载成功；先运行 prepare:pi configs/${role}`)
   const settings = await Bun.file(join(config.piDir, 'settings.json')).json()
-  for (const source of settings.packages as string[]) {
+  for (const entry of settingsManager.getPackages()) {
+    const source = typeof entry === 'string' ? entry : entry.source
     const name = source.slice(4, source.lastIndexOf('@'))
     assert(
       extensions.some((extension) => extension.path.includes(`/node_modules/${name}/`)),
       name,
     )
+  }
+  if (role === 'chat') {
+    const kit = extensions.filter((extension) =>
+      extension.path.includes('/node_modules/@lhlyu/pi-kit/'),
+    )
+    for (const feature of ['status', 'discovery']) {
+      assert(
+        kit.some((extension) => extension.path.endsWith(`/${feature}-extension.ts`)),
+        feature,
+      )
+    }
+    assert(!kit.some((extension) => extension.commands.has('board')), 'pi-kit 不应注册 /board')
   }
   const tools = new Set(extensions.flatMap((extension) => [...extension.tools.keys()]))
   for (const name of ['todo', 'symbol_search', 'web_search', 'subagent']) {
