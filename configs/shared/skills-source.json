@@ -1,13 +1,15 @@
 {
   "repository": "https://github.com/antfu/skills",
   "ref": "main",
-  "commit": "0ecc25a6dcc805074133f7315fb6965450c70990",
-  "commitDate": "2026-11-27T00:36:06Z",
+  "commit": "4d26183aa3b91563455ad335ddaecd110711b59c",
+  "commitDate": "2026-12-09T06:19:37Z",
   "license": "licenses/antfu-skills.LICENSE.md",
   "skills": [
     "antfu",
     "antfu-create-pr",
+    "antfu-dispatcher",
     "antfu-issue-triage",
+    "antfu-review",
     "nitro",
     "nuxt",
     "pinia",
