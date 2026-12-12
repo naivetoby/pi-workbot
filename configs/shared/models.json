@@ -21,7 +21,7 @@
           "input": ["text", "image"]
         },
         {
-          "id": "gpt-6.2-astra",
+          "id": "gpt-6.3-astra",
           "contextWindow": 272000,
           "maxTokens": 128000,
           "reasoning": true,
