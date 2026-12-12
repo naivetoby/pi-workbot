@@ -1,30 +1,7 @@
 diff --git a/package.json b/package.json
-index e875c17..29f2ce5 100644
+index 360d1d0..883edd9 100644
 --- a/package.json
 +++ b/package.json
-@@ -48,14 +48,14 @@
-     "release": "npm version patch -m \"Release v%s\""
-   },
-   "dependencies": {
--    "@earendil-works/pi-agent-core": "1.9.1",
--    "@earendil-works/pi-ai": "1.9.1",
--    "@earendil-works/pi-codemode": "1.9.1",
--    "@earendil-works/pi-coding-agent": "1.9.1",
--    "@earendil-works/pi-mcp": "1.9.1",
--    "@earendil-works/pi-schema": "1.9.1",
--    "@earendil-works/pi-telemetry": "1.9.1",
--    "@earendil-works/pi-tui": "1.9.1",
-+    "@earendil-works/pi-agent-core": "1.10.0",
-+    "@earendil-works/pi-ai": "1.10.0",
-+    "@earendil-works/pi-codemode": "1.10.0",
-+    "@earendil-works/pi-coding-agent": "1.10.0",
-+    "@earendil-works/pi-mcp": "1.10.0",
-+    "@earendil-works/pi-schema": "1.10.0",
-+    "@earendil-works/pi-telemetry": "1.10.0",
-+    "@earendil-works/pi-tui": "1.10.0",
-     "@xterm/addon-fit": "0.11.0",
-     "@xterm/xterm": "6.0.0",
-     "js-yaml": "^5.2.3",
 @@ -83,6 +83,7 @@
      "ansi_up": "^6.0.6",
      "eslint": "^9",
@@ -140,18 +117,18 @@ index ebf92a4..66b2034 100644
    display: "swap",
  });
 diff --git a/components/AppShell.tsx b/components/AppShell.tsx
-index 9bd10e7..84d8d82 100644
+index c66d2b7..f3e9467 100644
 --- a/components/AppShell.tsx
 +++ b/components/AppShell.tsx
-@@ -8,6 +8,7 @@ import { OpenSessionContext } from "./open-session-context";
+@@ -9,6 +9,7 @@ import { OpenSessionContext } from "./open-session-context";
  import { SessionSidebar, type SelectSessionOptions, type SessionSidebarControl } from "./SessionSidebar";
  import { ChatWindow } from "./ChatWindow";
  import { EMPTY_CHAT_TOOLBAR_STATE, type ChatToolbarFeed } from "@/lib/chat-toolbar-feed";
 +import { WorkbotTerminalAccess } from "./WorkbotTerminalAccess";
  import { NewSessionContextBar, type NewSessionContextControl } from "./NewSessionContextBar";
  import type { ChatScrollPosition } from "@/lib/chat-scroll-position";
- import { FileViewer } from "./FileViewer";
-@@ -2922,8 +2923,10 @@ export function AppShell() {
+ import { TabBar, type Tab } from "./TabBar";
+@@ -2939,8 +2940,10 @@ export function AppShell() {
          {/* Chat content */}
          <div style={{ flex: 1, overflow: "hidden", position: "relative" }}>
            {showChat ? (
@@ -163,7 +140,7 @@ index 9bd10e7..84d8d82 100644
                session={selectedSession}
                searchTarget={searchTarget?.sessionId === selectedSession?.id ? searchTarget : null}
                onSearchTargetHandled={handleSearchTargetHandled}
-@@ -2958,6 +2961,7 @@ export function AppShell() {
+@@ -2975,6 +2978,7 @@ export function AppShell() {
                unlockAudio={unlockAudio}
                holdAudio={holdAudio}
              />
@@ -565,7 +542,7 @@ index db39ae7..05ec91e 100644
    return realpathSync(join(manifestPath, ".."));
  }
 diff --git a/lib/rpc-manager.ts b/lib/rpc-manager.ts
-index 52eb6ae..17a5e69 100644
+index 3dbc86d..6326b55 100644
 --- a/lib/rpc-manager.ts
 +++ b/lib/rpc-manager.ts
 @@ -1,6 +1,7 @@
@@ -576,7 +553,7 @@ index 52eb6ae..17a5e69 100644
  import { existsSync } from "fs";
  import { llamaCppExtension } from "./pi-sdk-internals";
  import { resolveVisibleModels, selectInitialModelScope } from "./model-scope";
-@@ -474,6 +475,7 @@ export function getRpcSessionInfos(options: { includeTransient?: boolean } = {})
+@@ -479,6 +480,7 @@ export function getRpcSessionInfos(options: { includeTransient?: boolean } = {})
  
      sessions.push({
        path: sessionFile ?? "",

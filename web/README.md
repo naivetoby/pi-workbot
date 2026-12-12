@@ -1,6 +1,6 @@
 # Web 依赖
 
-Web 使用 [agegr/pi-web](https://github.com/agegr/pi-web) `0.22.1`，源码固定到发布标签 `v0.22.1` 对应的提交 `1381231abe43cf14f211e63dfa64e2156bbbc594`。本地补丁将上游八个 Pi 系列依赖（含 `pi-schema`）从 `1.9.1` 统一升级到 `1.10.0`，与主项目一致。
+Web 使用 [agegr/pi-web](https://github.com/agegr/pi-web) `0.22.2`，源码固定到发布标签 `v0.22.2` 对应的提交 `a2d252698c34400704c9bc3bb624ee6025475ed2`。上游八个 Pi 系列依赖（含 `pi-schema`）均锁定为 `1.10.0`，与主项目一致，无需本地版本补丁。
 
 ## 构建与运行
 
